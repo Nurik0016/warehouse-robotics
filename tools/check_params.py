@@ -45,7 +45,8 @@ def check(path: Path) -> list[str]:
             if missing:
                 errors.append(f"parameters[{i}]: missing {sorted(missing)}")
             if extra:
-                errors.append(f"parameters[{i}]: unexpected keys {sorted(extra)}")
+                unexpected = sorted(extra, key=lambda k: (type(k).__name__, str(k)))
+                errors.append(f"parameters[{i}]: unexpected keys {unexpected}")
         return errors
 
     schema = yaml.safe_load(SCHEMA_PATH.read_text())

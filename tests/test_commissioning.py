@@ -296,6 +296,30 @@ parameters:
                     self.assertTrue(any("parameters[1]" in e for e in errors), errors)
                     self.assertTrue(any("parameters[2]" in e for e in errors), errors)
 
+    def test_mixed_type_unexpected_keys_rejected_on_both_paths(self):
+        content = """
+parameters:
+  - name: wheel_radius
+    value: 0.1
+    unit: m
+    source: measured
+    1: a
+    foo: b
+"""
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "mixed-keys.yaml"
+            p.write_text(content, encoding="utf-8")
+            for mode in ("jsonschema", "fallback"):
+                with self.subTest(path=mode):
+                    if mode == "fallback":
+                        with patch.dict(sys.modules, {"jsonschema": None}):
+                            errors = check_params.check(p)
+                    else:
+                        errors = check_params.check(p)
+                    self.assertTrue(any("parameters[0]" in e for e in errors), errors)
+                    if mode == "fallback":
+                        self.assertTrue(any("unexpected keys" in e for e in errors), errors)
+
     def test_main_non_list_parameters_writes_error_to_stderr(self):
         with tempfile.TemporaryDirectory() as td:
             p = Path(td) / "non-list.yaml"
